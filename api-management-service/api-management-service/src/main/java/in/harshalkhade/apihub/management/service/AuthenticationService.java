@@ -56,7 +56,7 @@ public class AuthenticationService {
         Long organizationId = user.getOrganization() == null ? null : user.getOrganization().getId();
 
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
-                .issuer("gatekeeper-api-management")
+                .issuer("apihub-api-management")
                 .issuedAt(issuedAt)
                 .expiresAt(issuedAt.plusSeconds(expirationSeconds))
                 .subject(user.getUsername())
