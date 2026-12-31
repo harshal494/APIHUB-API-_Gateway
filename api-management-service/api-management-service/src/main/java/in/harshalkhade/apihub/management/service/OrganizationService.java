@@ -3,6 +3,7 @@ package in.harshalkhade.apihub.management.service;
 import in.harshalkhade.apihub.management.dto.requestDto.OrganizationRequest;
 import in.harshalkhade.apihub.management.dto.requestDto.OrganizationStatusRequest;
 import in.harshalkhade.apihub.management.dto.requestDto.TenantAdminRequest;
+import in.harshalkhade.apihub.management.dto.requestDto.TenantOrganizationRequest;
 import in.harshalkhade.apihub.management.dto.responseDto.OrganizationResponse;
 import in.harshalkhade.apihub.management.dto.responseDto.TenantAdminResponse;
 import in.harshalkhade.apihub.management.entity.ManagementUser;
@@ -239,5 +240,23 @@ public class OrganizationService {
     @Transactional(readOnly = true)
     public OrganizationResponse getOwnOrganization() {
         return OrganizationResponse.from(tenantContext.getOrganization());
+    }
+
+
+    @Transactional
+    public OrganizationResponse updateOwnOrganization(TenantOrganizationRequest request) {
+        long startedAt = System.nanoTime();
+
+        Organization organization = tenantContext.getOrganization();
+
+        if (!organization.getName().equalsIgnoreCase(request.getName())
+                && organizationRepository.existsByNameIgnoreCase(request.getName())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Organization name already exists");
+        }
+
+        organization.setName(request.getName());
+        organization.setUpdatedAt(LocalDateTime.now());
+
+        return OrganizationResponse.from(organization);
     }
 }
